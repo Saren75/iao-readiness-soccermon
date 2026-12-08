@@ -1,0 +1,7 @@
+,Altair (proceso 07),Python
+AUC,0.8880,0.8902
+recall,0.4670,0.4697
+precision,0.8950,0.8915
+F1,0.6140,0.6153
+dias_malos_detectados,409.0000,411.0000
+falsas_alarmas,48.0000,50.0000

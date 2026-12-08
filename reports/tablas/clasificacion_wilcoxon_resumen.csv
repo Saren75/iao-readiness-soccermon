@@ -1,0 +1,5 @@
+metrica,comparacion,media_rf,media_referencia,jugadoras_en_que_gana_rf,jugadoras,p_wilcoxon,p_bonferroni
+AUC-ROC,Random Forest vs Media de 7 días,0.7392,0.6401,34,43,0.0002161,0.0008645
+AUC-ROC,Random Forest vs Persistencia,0.7392,0.5988,33,43,6.752e-05,0.0002701
+PR-AUC,Random Forest vs Media de 7 días,0.2949,0.2236,35,43,7.023e-07,2.809e-06
+PR-AUC,Random Forest vs Persistencia,0.2949,0.2588,29,43,0.01502,0.06007

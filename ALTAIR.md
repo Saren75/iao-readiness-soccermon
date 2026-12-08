@@ -119,3 +119,5 @@ Predicciones de las 50 particiones juntas: 14.631 días, 875 días malos.
 | Random Forest | **0,888** | 46,7 % | **89,5 %** | **61,4 %** | **99,7 %** | 409 | 48 |
 
 \* Calculado con `src/clasificacion_referencias.py`.
+
+`src/evaluacion_final.py` repite esta validación en Python con un Random Forest de la misma configuración (`modelo_altair.py`) y obtiene prácticamente lo mismo: AUC 0,890, 411 días malos detectados y 50 falsas alarmas (`reports/tablas/clasificacion_python_vs_altair.csv`). Con ese modelo se hacen el contraste por jugadora, la elección de umbrales y la ablación de la carga (apartado 3.8 del README), que Altair no ofrece.

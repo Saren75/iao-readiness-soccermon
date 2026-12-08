@@ -1,0 +1,201 @@
+jugadora,conjunto,n_caracteristicas,MAE,RMSE
+A01,Completo (56),56,0.7372,1.0247
+A02,Completo (56),56,0.5848,0.7889
+A03,Completo (56),56,0.4861,0.7697
+A04,Completo (56),56,0.7191,0.8984
+A05,Completo (56),56,0.5623,0.7500
+A06,Completo (56),56,0.6299,0.8542
+A07,Completo (56),56,0.7484,0.9648
+A08,Completo (56),56,0.5132,0.7283
+A09,Completo (56),56,0.5587,0.7588
+A10,Completo (56),56,1.2079,1.5966
+A11,Completo (56),56,0.9197,1.2245
+A12,Completo (56),56,0.7575,1.0584
+A13,Completo (56),56,0.7911,1.2093
+A14,Completo (56),56,0.6111,0.7991
+A15,Completo (56),56,0.7452,1.0581
+A16,Completo (56),56,0.5463,0.7397
+A17,Completo (56),56,0.9034,1.2149
+A18,Completo (56),56,0.4880,0.6454
+A19,Completo (56),56,0.6591,0.8934
+A20,Completo (56),56,1.2197,1.5512
+A21,Completo (56),56,0.6080,0.8871
+A22,Completo (56),56,1.0567,1.3180
+A23,Completo (56),56,0.6254,0.8523
+A24,Completo (56),56,0.6291,0.7348
+A25,Completo (56),56,0.9203,1.3135
+A26,Completo (56),56,0.8905,1.3270
+A27,Completo (56),56,1.1104,1.4286
+B01,Completo (56),56,0.7140,0.9724
+B02,Completo (56),56,1.1303,1.4310
+B03,Completo (56),56,0.3191,0.6053
+B04,Completo (56),56,0.6608,0.9748
+B05,Completo (56),56,0.5413,0.7650
+B06,Completo (56),56,0.5888,0.7699
+B07,Completo (56),56,0.7000,0.9357
+B08,Completo (56),56,0.6431,1.0603
+B09,Completo (56),56,0.8135,1.0204
+B10,Completo (56),56,0.4591,0.6902
+B11,Completo (56),56,0.4652,0.6851
+B12,Completo (56),56,1.3563,1.7340
+B13,Completo (56),56,0.8007,1.2339
+B14,Completo (56),56,1.0243,1.0344
+B15,Completo (56),56,0.7765,0.9954
+B16,Completo (56),56,0.9596,1.3461
+B17,Completo (56),56,0.5519,0.7016
+B18,Completo (56),56,0.6773,0.9179
+B19,Completo (56),56,0.3840,0.5063
+B20,Completo (56),56,0.7146,0.9019
+B21,Completo (56),56,1.1445,1.4225
+B22,Completo (56),56,0.4228,0.6397
+B23,Completo (56),56,0.7066,0.9852
+A01,Sin carga (47),47,0.8113,1.0944
+A02,Sin carga (47),47,0.6273,0.8418
+A03,Sin carga (47),47,0.4677,0.7293
+A04,Sin carga (47),47,0.7348,0.9131
+A05,Sin carga (47),47,0.5808,0.7751
+A06,Sin carga (47),47,0.6788,0.9013
+A07,Sin carga (47),47,0.8423,1.0969
+A08,Sin carga (47),47,0.5255,0.7322
+A09,Sin carga (47),47,0.6347,0.8277
+A10,Sin carga (47),47,1.2235,1.6241
+A11,Sin carga (47),47,0.9760,1.2905
+A12,Sin carga (47),47,0.7720,1.0559
+A13,Sin carga (47),47,0.8037,1.1924
+A14,Sin carga (47),47,0.6559,0.8305
+A15,Sin carga (47),47,0.7431,1.0419
+A16,Sin carga (47),47,0.5204,0.7356
+A17,Sin carga (47),47,0.8909,1.1970
+A18,Sin carga (47),47,0.4779,0.6225
+A19,Sin carga (47),47,0.6893,0.9114
+A20,Sin carga (47),47,1.3567,1.6998
+A21,Sin carga (47),47,0.6958,1.0194
+A22,Sin carga (47),47,1.0523,1.3054
+A23,Sin carga (47),47,0.7141,0.9121
+A24,Sin carga (47),47,0.7184,0.8526
+A25,Sin carga (47),47,0.9358,1.3305
+A26,Sin carga (47),47,0.9835,1.3672
+A27,Sin carga (47),47,1.2339,1.5974
+B01,Sin carga (47),47,0.8262,1.0924
+B02,Sin carga (47),47,1.1605,1.4619
+B03,Sin carga (47),47,0.3015,0.5659
+B04,Sin carga (47),47,0.6402,0.9631
+B05,Sin carga (47),47,0.5571,0.7814
+B06,Sin carga (47),47,0.7309,0.8615
+B07,Sin carga (47),47,0.7427,0.9924
+B08,Sin carga (47),47,0.6280,1.0584
+B09,Sin carga (47),47,0.8334,1.0418
+B10,Sin carga (47),47,0.4515,0.6817
+B11,Sin carga (47),47,0.5254,0.7228
+B12,Sin carga (47),47,1.4631,1.8672
+B13,Sin carga (47),47,0.8280,1.2864
+B14,Sin carga (47),47,1.0754,1.1083
+B15,Sin carga (47),47,0.7773,0.9920
+B16,Sin carga (47),47,0.9748,1.3802
+B17,Sin carga (47),47,0.5341,0.6813
+B18,Sin carga (47),47,0.7072,0.9232
+B19,Sin carga (47),47,0.3432,0.4606
+B20,Sin carga (47),47,0.6888,0.8711
+B21,Sin carga (47),47,1.1998,1.4634
+B22,Sin carga (47),47,0.4673,0.6242
+B23,Sin carga (47),47,0.7096,0.9900
+A01,Historial + contexto (17),17,0.7977,1.0842
+A02,Historial + contexto (17),17,0.6212,0.8365
+A03,Historial + contexto (17),17,0.4572,0.7267
+A04,Historial + contexto (17),17,0.6935,0.8683
+A05,Historial + contexto (17),17,0.5715,0.7745
+A06,Historial + contexto (17),17,0.6713,0.9005
+A07,Historial + contexto (17),17,0.8339,1.0891
+A08,Historial + contexto (17),17,0.5358,0.7383
+A09,Historial + contexto (17),17,0.6153,0.8225
+A10,Historial + contexto (17),17,1.2177,1.6047
+A11,Historial + contexto (17),17,0.9916,1.2948
+A12,Historial + contexto (17),17,0.7442,1.0397
+A13,Historial + contexto (17),17,0.8084,1.1975
+A14,Historial + contexto (17),17,0.5975,0.7868
+A15,Historial + contexto (17),17,0.7477,1.0437
+A16,Historial + contexto (17),17,0.5091,0.7284
+A17,Historial + contexto (17),17,0.8733,1.1830
+A18,Historial + contexto (17),17,0.4750,0.6217
+A19,Historial + contexto (17),17,0.6691,0.9003
+A20,Historial + contexto (17),17,1.3553,1.6948
+A21,Historial + contexto (17),17,0.6975,1.0239
+A22,Historial + contexto (17),17,1.0567,1.3022
+A23,Historial + contexto (17),17,0.7132,0.9072
+A24,Historial + contexto (17),17,0.7133,0.8555
+A25,Historial + contexto (17),17,0.9452,1.3347
+A26,Historial + contexto (17),17,0.9441,1.3381
+A27,Historial + contexto (17),17,1.2427,1.5993
+B01,Historial + contexto (17),17,0.8165,1.0802
+B02,Historial + contexto (17),17,1.1612,1.4812
+B03,Historial + contexto (17),17,0.3391,0.5774
+B04,Historial + contexto (17),17,0.6553,0.9722
+B05,Historial + contexto (17),17,0.5651,0.7805
+B06,Historial + contexto (17),17,0.6399,0.8151
+B07,Historial + contexto (17),17,0.7440,0.9950
+B08,Historial + contexto (17),17,0.6448,1.0603
+B09,Historial + contexto (17),17,0.8685,1.0545
+B10,Historial + contexto (17),17,0.5225,0.7255
+B11,Historial + contexto (17),17,0.4633,0.7131
+B12,Historial + contexto (17),17,1.4633,1.8677
+B13,Historial + contexto (17),17,0.8348,1.3011
+B14,Historial + contexto (17),17,1.0753,1.1065
+B15,Historial + contexto (17),17,0.7809,0.9905
+B16,Historial + contexto (17),17,1.0006,1.3893
+B17,Historial + contexto (17),17,0.5112,0.6755
+B18,Historial + contexto (17),17,0.6974,0.9226
+B19,Historial + contexto (17),17,0.3506,0.4575
+B20,Historial + contexto (17),17,0.6894,0.8534
+B21,Historial + contexto (17),17,1.2050,1.4821
+B22,Historial + contexto (17),17,0.4700,0.6265
+B23,Historial + contexto (17),17,0.7129,0.9944
+A01,Historial + contexto + carga (26),26,0.7384,1.0285
+A02,Historial + contexto + carga (26),26,0.5789,0.7853
+A03,Historial + contexto + carga (26),26,0.4877,0.7664
+A04,Historial + contexto + carga (26),26,0.7080,0.8762
+A05,Historial + contexto + carga (26),26,0.5591,0.7452
+A06,Historial + contexto + carga (26),26,0.6214,0.8457
+A07,Historial + contexto + carga (26),26,0.7374,0.9458
+A08,Historial + contexto + carga (26),26,0.5184,0.7269
+A09,Historial + contexto + carga (26),26,0.5456,0.7561
+A10,Historial + contexto + carga (26),26,1.1974,1.5846
+A11,Historial + contexto + carga (26),26,0.9265,1.2266
+A12,Historial + contexto + carga (26),26,0.7422,1.0479
+A13,Historial + contexto + carga (26),26,0.7941,1.2086
+A14,Historial + contexto + carga (26),26,0.5888,0.7792
+A15,Historial + contexto + carga (26),26,0.7461,1.0528
+A16,Historial + contexto + carga (26),26,0.5387,0.7321
+A17,Historial + contexto + carga (26),26,0.9046,1.2147
+A18,Historial + contexto + carga (26),26,0.4862,0.6443
+A19,Historial + contexto + carga (26),26,0.6602,0.8939
+A20,Historial + contexto + carga (26),26,1.2111,1.5405
+A21,Historial + contexto + carga (26),26,0.6122,0.8840
+A22,Historial + contexto + carga (26),26,1.0528,1.3127
+A23,Historial + contexto + carga (26),26,0.6200,0.8453
+A24,Historial + contexto + carga (26),26,0.6076,0.7173
+A25,Historial + contexto + carga (26),26,0.9261,1.3155
+A26,Historial + contexto + carga (26),26,0.8703,1.3107
+A27,Historial + contexto + carga (26),26,1.1195,1.4343
+B01,Historial + contexto + carga (26),26,0.7105,0.9679
+B02,Historial + contexto + carga (26),26,1.1311,1.4400
+B03,Historial + contexto + carga (26),26,0.3181,0.5999
+B04,Historial + contexto + carga (26),26,0.6669,0.9789
+B05,Historial + contexto + carga (26),26,0.5370,0.7530
+B06,Historial + contexto + carga (26),26,0.5673,0.7681
+B07,Historial + contexto + carga (26),26,0.7061,0.9423
+B08,Historial + contexto + carga (26),26,0.6663,1.0788
+B09,Historial + contexto + carga (26),26,0.8134,1.0125
+B10,Historial + contexto + carga (26),26,0.5088,0.7188
+B11,Historial + contexto + carga (26),26,0.4312,0.6845
+B12,Historial + contexto + carga (26),26,1.3481,1.7186
+B13,Historial + contexto + carga (26),26,0.8009,1.2370
+B14,Historial + contexto + carga (26),26,1.0407,1.0470
+B15,Historial + contexto + carga (26),26,0.7766,0.9970
+B16,Historial + contexto + carga (26),26,0.9955,1.3600
+B17,Historial + contexto + carga (26),26,0.5577,0.7180
+B18,Historial + contexto + carga (26),26,0.6794,0.9269
+B19,Historial + contexto + carga (26),26,0.3822,0.5049
+B20,Historial + contexto + carga (26),26,0.7214,0.9114
+B21,Historial + contexto + carga (26),26,1.1504,1.4260
+B22,Historial + contexto + carga (26),26,0.4239,0.6484
+B23,Historial + contexto + carga (26),26,0.7249,0.9937

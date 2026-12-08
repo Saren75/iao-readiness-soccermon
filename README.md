@@ -22,10 +22,16 @@ El proyecto combina Altair AI Studio y Python. Cada paso tiene una herramienta p
 | Explicabilidad con SHAP | Python | `src/explicabilidad.py` |
 | Análisis de errores detallado | Python | `src/analisis_errores.py` |
 | Análisis de sensibilidad | Python | `src/sensibilidad.py` |
+| Contraste por jugadora en clasificación, umbrales de alerta elegidos en 2020 y ablación de la carga | Python | `src/evaluacion_final.py` |
 
-**Los modelos se entrenan y evalúan en Altair.** Python se usa para preparar los datos (los mismos scripts que ejecuta Altair) y para los análisis que Altair no ofrece: la prueba de Wilcoxon, SHAP, repetir la validación cambiando una cosa cada vez y el AUC de las reglas de referencia en la clasificación.
+**Los modelos se entrenan y evalúan en Altair.** Python se usa para preparar los datos (los mismos scripts que ejecuta Altair) y para los análisis que Altair no ofrece: la prueba de Wilcoxon, SHAP, repetir la validación cambiando una cosa cada vez, elegir umbrales de alerta con la curva precisión-sensibilidad y el AUC de las reglas de referencia en la clasificación.
 
-**Por qué hay modelos en Python (`src/modelo_altair.py`).** SHAP y la prueba de Wilcoxon necesitan tener el modelo en Python: SHAP tiene que recorrer los árboles del Random Forest, y Wilcoxon necesita el error de cada jugadora, que hay que calcular repitiendo la validación. Un modelo guardado por Altair no se puede abrir desde Python, así que `modelo_altair.py` define Ridge y Random Forest **con la misma configuración que en Altair** (mismo relleno de huecos, mismo escalado, mismos hiperparámetros y misma semilla). `contraste_jugadoras.py` comprueba que dan los mismos errores: media de 7 días 1,081 en las dos herramientas, Ridge 1,002 en las dos y Random Forest 0,994 en Python frente a 0,995 en Altair (RMSE). No son el mismo objeto, porque cada herramienta programa el algoritmo a su manera, pero sí el mismo modelo con la misma configuración y prácticamente el mismo error, así que lo que se explica con SHAP y se contrasta con Wilcoxon equivale a lo que se evalúa en Altair.
+**Por qué hay modelos en Python (`src/modelo_altair.py`).** SHAP y la prueba de Wilcoxon necesitan tener el modelo en Python: SHAP tiene que recorrer los árboles del Random Forest, y Wilcoxon necesita el error de cada jugadora, que hay que calcular repitiendo la validación. Un modelo guardado por Altair no se puede abrir desde Python, así que `modelo_altair.py` define Ridge y Random Forest (de regresión y de clasificación) **con la misma configuración que en Altair** (mismo relleno de huecos, mismo escalado, mismos hiperparámetros y misma semilla). Todos los scripts que entrenan un modelo usan esas definiciones, y se comprueba que dan los mismos resultados:
+
+- Regresión (`contraste_jugadoras.py`): media de 7 días 1,081 en las dos herramientas, Ridge 1,002 en las dos y Random Forest 0,994 en Python frente a 0,995 en Altair (RMSE).
+- Clasificación (`evaluacion_final.py`): AUC 0,890 en Python frente a 0,888 en Altair; 411 días malos detectados frente a 409 y 50 falsas alarmas frente a 48.
+
+No son el mismo objeto, porque cada herramienta programa el algoritmo a su manera, pero sí el mismo modelo con la misma configuración y prácticamente el mismo resultado, así que lo que se analiza en Python equivale a lo que se evalúa en Altair.
 
 ## Cómo ejecutarlo
 
@@ -48,6 +54,7 @@ python3 -m venv .venv
 .venv/bin/python src/explicabilidad.py
 .venv/bin/python src/sensibilidad.py          # unos cinco minutos
 .venv/bin/python src/clasificacion_referencias.py
+.venv/bin/python src/evaluacion_final.py      # unos quince minutos
 ```
 
 En Windows, sustituir `.venv/bin/` por `.venv\Scripts\`.
@@ -60,6 +67,7 @@ En Windows, sustituir `.venv/bin/` por `.venv\Scripts\`.
 - `explicabilidad.py` calcula SHAP y genera las figuras 10 a 13.
 - `sensibilidad.py` repite la validación quitando las notas repetidas, añadiendo si el equipo entrenó y quitando el strain.
 - `clasificacion_referencias.py` calcula el AUC de las dos reglas de referencia de la clasificación.
+- `evaluacion_final.py` comprueba que el clasificador de Python reproduce el proceso 07, hace el contraste de Wilcoxon por jugadora en clasificación, elige los umbrales de alerta con 2020 y los evalúa en 2021, y compara el Random Forest con y sin las variables de carga. Genera la figura 15 y las tablas `clasificacion_python_vs_altair`, `clasificacion_wilcoxon_jugadoras`, `clasificacion_wilcoxon_resumen`, `umbrales_desarrollo_2020`, `umbrales_2021`, `ablacion_carga` y `ablacion_carga_por_jugadora`.
 
 ## Estructura
 
@@ -71,7 +79,7 @@ models/                modelos guardados por Altair
 src/                   código Python: carga.py, features.py, aed.py,
                        modelo_altair.py, contraste_jugadoras.py,
                        analisis_errores.py, explicabilidad.py, sensibilidad.py,
-                       clasificacion_referencias.py
+                       clasificacion_referencias.py, evaluacion_final.py
 reports/figures/       figuras generadas con Python
 reports/altair/        figuras exportadas desde Altair
 reports/tablas/        los números que hay detrás de cada figura
@@ -93,7 +101,7 @@ reports/tablas/        los números que hay detrás de cada figura
 2. Validar sin fuga de información: por jugadoras y en el tiempo.
 3. Explicar qué factores pesan más en la predicción (SHAP).
 4. Analizar dónde y por qué falla el modelo.
-5. Comprobar si, planteado como clasificación, se detectan mejor los días malos.
+5. Comprobar si, planteado como clasificación, se detectan mejor los días malos, y cómo se usarían las alertas.
 
 ## 2. Planteamiento y desarrollo
 
@@ -261,10 +269,21 @@ Decisiones:
 
 - **Validación principal: por jugadoras.** Una partición por jugadora (50 en total): se entrena con 49 jugadoras y se evalúa en la que queda, que el modelo no ha visto. Si se mezclaran los días al azar, el modelo podría reconocer a la jugadora por su nivel habitual y el error saldría optimista. En Altair se hace con `Cross Validation` y `split on batch attribute`, con la columna `jugadora` como atributo de grupo (proceso 04).
 - **Cada cifra es la media entre jugadoras.** Se calcula el error de cada jugadora y luego la media de los 50 errores, de modo que cada jugadora cuenta igual, tenga 50 ejemplos o 500. La desviación típica que acompaña a cada cifra es la variación entre jugadoras.
-- **Validación temporal.** Entrenar con la temporada 2020 (6.231 ejemplos) y evaluar en la 2021 (8.400), como se usaría en la práctica: con lo aprendido hasta ahora, predecir lo que viene (proceso 05).
+- **Validación temporal.** Entrenar con la temporada 2020 (6.231 ejemplos) y evaluar en la 2021 (8.400), como se usaría en la práctica: con lo aprendido hasta ahora, predecir lo que viene (proceso 05). Esta validación no deja fuera a las jugadoras: 37 de las 50 jugadoras de 2021, con el 83 % de sus días, ya estaban en 2020.
 - **Preparación dentro de la validación.** Los huecos se rellenan con la media (`Replace Missing Values`) y las variables se escalan (`Normalize`, transformación Z), ajustando las dos cosas solo con los datos de entrenamiento de cada partición. Así no se filtra información de las jugadoras de prueba.
 - **Métricas.** MAE (error medio en puntos de readiness) y RMSE (castiga más los errores grandes; criterio principal).
 - **Las referencias y los modelos usan exactamente los mismos 14.631 ejemplos y las mismas particiones.**
+- **Cómo se agrega cada cifra.** Para que las cifras sean comparables, cada tabla indica cómo se calcula:
+
+| Dónde | Cómo se agrega |
+|---|---|
+| Validación por jugadoras, regresión (3.1, 3.2, 3.3, 3.6 y 3.8.3) | Media de las 50 jugadoras ± desviación típica entre jugadoras |
+| Validación temporal (3.2, 3.4 y 3.8.2) | Todos los días de 2021 juntos (8.400) |
+| Desgloses por grupos de días (3.1 y 3.5) | Todos los días del grupo juntos, con las predicciones fuera de muestra de la validación por jugadoras |
+| Clasificación, 3.7 | Los 14.631 días de las 50 particiones juntos |
+| Clasificación, 3.8.1 | Cada métrica por jugadora y luego la media (43 jugadoras con días malos y normales) |
+
+- **Altair y Python.** Los modelos de Python tienen la misma configuración que los de Altair, incluido el relleno con la media (`modelo_altair.py`). Las pequeñas diferencias (RMSE 0,994 frente a 0,995 en la validación por jugadoras; MAE 0,656 frente a 0,667 en 2021) vienen de que cada herramienta programa el Random Forest a su manera (cómo sortea las muestras de cada árbol y cómo busca las divisiones), no de la configuración.
 
 ### 2.6 Referencias (baselines)
 
@@ -294,7 +313,8 @@ Se entrenan en Altair con las 56 características:
 ### 2.8 Contraste estadístico
 
 - **ANOVA y t-test (Altair, proceso 04)** sobre el RMSE de cada jugadora.
-- **Prueba de Wilcoxon (`src/contraste_jugadoras.py`).** El ANOVA y el t-test tratan los errores de cada método como grupos independientes. Como unas jugadoras son mucho más fáciles de predecir que otras, esa diferencia entre jugadoras tapa la diferencia entre métodos. La prueba de Wilcoxon es pareada: compara dos métodos jugadora a jugadora y así descuenta lo difícil que sea cada una. No supone que los errores sigan una distribución normal.
+- **Prueba de Wilcoxon (`src/contraste_jugadoras.py` y `src/evaluacion_final.py`).** El ANOVA y el t-test tratan los errores de cada método como grupos independientes. Como unas jugadoras son mucho más fáciles de predecir que otras, esa diferencia entre jugadoras tapa la diferencia entre métodos. La prueba de Wilcoxon es pareada: compara dos métodos jugadora a jugadora y así descuenta lo difícil que sea cada una. No supone que los errores sigan una distribución normal.
+- **Comparaciones múltiples.** Cuando se hacen varios contrastes a la vez se indica si siguen siendo significativos con la corrección de Bonferroni (multiplicar cada p por el número de contrastes).
 
 ### 2.9 Explicabilidad (SHAP)
 
@@ -321,10 +341,11 @@ El regresor falla sobre todo en los días malos (apartado 3.5). Al cuerpo técni
 - **Entradas:** las mismas 56 características. La readiness de mañana se aparta para que no se use como entrada.
 - **Modelos:** Random Forest y regresión logística, la versión de clasificación de un modelo lineal. El Random Forest usa los mismos árboles que en regresión (100, profundidad 10, hojas de al menos 20), con dos ajustes propios de la clasificación: el criterio Gini para decidir cada división y sin ganancia mínima por división. La ganancia mínima de la regresión (0,01) no es comparable en clasificación y, con tan pocos días malos, impediría que los árboles llegaran a separarlos.
 - **Por qué un clasificador y no un corte sobre el regresor.** En los días malos el regresor predice de más (apartado 3.5), así que «avisar si la predicción es 4 o menos» casi nunca avisaría, y elegir otro corte obligaría a ajustarlo mirando los resultados. Un clasificador aprende directamente a separar los días malos de los demás.
-- **Desequilibrio:** con solo un 6 % de días malos, un modelo que dijera siempre «no» acertaría el 94 % de las veces sin servir para nada. Por eso no se usa la tasa de acierto como métrica. Los modelos se entrenan sin pesos por clase, porque los operadores de Altair no los admiten.
+- **Desequilibrio:** con solo un 6 % de días malos, un modelo que dijera siempre «no» acertaría el 94 % de las veces sin servir para nada. Por eso no se usa la tasa de acierto como métrica. Los modelos se entrenan sin pesos por clase, porque los operadores de Altair no los admiten; el desequilibrio se trata eligiendo el umbral de alerta (apartado 3.8.2).
 - **Referencias:** «mañana será malo si hoy lo fue» y «si la media de los últimos 7 días es 4 o menos». Una regla solo dice sí o no, así que Altair no le calcula AUC; se calcula aparte ordenando los días por esa readiness (`src/clasificacion_referencias.py`).
-- **Validación:** la misma por jugadoras (50 particiones). Las predicciones de todas las particiones se juntan y se evalúan a la vez, porque 7 jugadoras no tienen ningún día malo y en ellas no se puede medir cuántos se detectan.
-- **Métricas:** AUC (lo bien que ordena los días de más a menos riesgo, sin depender de un umbral; 0,5 es azar y 1 es perfecto), *recall* (qué parte de los días malos detecta), precisión (qué parte de las alarmas son días malos de verdad) y F1 (combina las dos).
+- **Validación:** la misma por jugadoras (50 particiones). Las predicciones de todas las particiones se juntan y se evalúan a la vez, porque 7 jugadoras no tienen ningún día malo y en ellas no se puede medir cuántos se detectan. El contraste por jugadora se hace aparte, con las 43 restantes (apartado 3.8.1).
+- **Métricas:** AUC (lo bien que ordena los días de más a menos riesgo, sin depender de un umbral; 0,5 es azar y 1 es perfecto), PR-AUC (lo mismo, pero centrado en los días malos; el azar es la proporción de días malos), *recall* o sensibilidad (qué parte de los días malos detecta), precisión (qué parte de las alarmas son días malos de verdad) y F1 (combina las dos).
+- **Análisis en Python.** El contraste por jugadora y la elección de umbrales (`src/evaluacion_final.py`) usan un Random Forest con la misma configuración que el del proceso 07 (`modelo_altair.py`), y se comprueba que da los mismos resultados (apartado 3.8).
 
 ## 3. Resultados
 
@@ -339,7 +360,7 @@ Validación por jugadoras (media entre jugadoras ± desviación típica):
 | Persistencia | 1,268 ± 0,438 | 0,841 ± 0,369 |
 | **Media de 7 días** | **1,081 ± 0,362** | **0,783 ± 0,306** |
 
-Validación temporal (2020 → 2021, Altair): persistencia RMSE 1,194 y MAE 0,736; media de 7 días RMSE 1,027 y MAE 0,692.
+Validación temporal (2020 → 2021, Altair; todos los días de 2021 juntos): persistencia RMSE 1,194 y MAE 0,736; media de 7 días RMSE 1,027 y MAE 0,692.
 
 **La referencia a batir es la media de 7 días**, no la persistencia: gana en las dos métricas y en las dos validaciones. Comparando jugadora a jugadora (Wilcoxon), mejora a la persistencia en 48 de 50 jugadoras (p < 0,001). Frente a la media propia la ventaja es menor: gana en 28 jugadoras por RMSE (p = 0,03, que no supera la corrección por comparaciones múltiples del apartado 3.3) y en 32 por MAE (p = 0,004).
 
@@ -368,7 +389,7 @@ Validación por jugadoras (Altair, proceso 04; media entre jugadoras ± desviaci
 | **Random Forest** | **0,995 ± 0,287** | **0,735 ± 0,236** |
 | Red neuronal | 1,060 ± 0,312 | 0,797 ± 0,250 |
 
-Validación temporal (Altair, proceso 05; entrenar con 2020, evaluar en 2021):
+Validación temporal (Altair, proceso 05; entrenar con 2020, evaluar en 2021; todos los días de 2021 juntos):
 
 | Método | RMSE | MAE |
 |---|---|---|
@@ -422,7 +443,7 @@ Sobre el Random Forest entrenado con 2020 y evaluado en 2021. La versión en Pyt
 - **Lo que más pesa es el pasado de la propia readiness.** La media de los últimos 7 días es, con diferencia, la característica más influyente (mueve la predicción 0,54 puntos de media), seguida de la media propia de la jugadora.
 - **La carga de hoy es la tercera característica** (0,19 puntos), al nivel de la media propia y por delante de la readiness de hoy. El bloque de carga suma el 21 % de la importancia.
 - **Coincide con Altair.** Las cuatro variables con más peso según la importancia de Random Forest en Altair (media propia, media de 7 días, carga de hoy y readiness de hoy) son también las cuatro primeras con SHAP.
-- **El resto del cuestionario apenas cuenta** (6 %): fatiga, sueño, estrés, ánimo y dolor muscular no añaden casi nada a lo que ya dice la readiness.
+- **El resto del cuestionario apenas cuenta** (6 %): fatiga, sueño, estrés, ánimo y dolor muscular no añaden casi nada a lo que ya dice la readiness. La ablación del apartado 3.8.3 lo confirma: quitarlos no cambia el error.
 - **El día de la semana influye un poco**: si mañana es domingo la predicción baja; si es sábado, sube.
 
 ![Dependencia SHAP](reports/figures/11_shap_dependencia.png)
@@ -483,7 +504,7 @@ Sobre las predicciones de la validación por jugadoras: Random Forest frente a l
 | Alta (8-10) | 4.890 | 0,656 | 0,696 | 0,707 | −0,67 |
 
 - **El modelo se queda corto en los extremos.** En los días malos predice de media 1,76 puntos de más; en los muy buenos, 0,67 de menos. Acierta mejor en la zona central, donde está casi todo el dato. Altair (proceso 06) obtiene lo mismo en la validación temporal: MAE de 1,81 en la franja baja, 0,53 en la media y 0,68 en la alta.
-- **En los días malos, ningún regresor mejora a la persistencia.** Son el 6 % de los ejemplos y es el punto más débil del sistema; por eso se plantea también como clasificación (apartado 3.7).
+- **En los días malos, ningún regresor mejora a la persistencia.** Son el 6 % de los ejemplos y es el punto más débil del sistema; por eso se plantea también como clasificación (apartados 3.7 y 3.8).
 
 **Predicciones cerca del valor real:**
 
@@ -517,7 +538,7 @@ En las cuatro variantes, Ridge y Random Forest mejoran a la media de 7 días: p 
 
 ### 3.7 Clasificación de días malos
 
-Validación por jugadoras, con las predicciones de las 50 particiones juntas: 14.631 días, de ellos 875 malos.
+Validación por jugadoras, con las predicciones de las 50 particiones juntas: 14.631 días, de ellos 875 malos. Umbral de 0,5 (el de Altair por defecto).
 
 | Método | AUC | Detecta (recall) | Aciertan las alarmas (precisión) | F1 | Días malos detectados | Falsas alarmas |
 |---|---|---|---|---|---|---|
@@ -529,10 +550,84 @@ Validación por jugadoras, con las predicciones de las 50 particiones juntas: 14
 \* Calculado con `src/clasificacion_referencias.py`: una regla fija no da probabilidades y Altair no le calcula AUC.
 
 - **El Random Forest es el que mejor ordena los días por riesgo** (AUC 0,888) y el de mejor F1. Pero frente a la regla de la media de 7 días gana por poco: detecta 10 días malos más y da 9 falsas alarmas menos.
-- **Sus avisos son fiables, pero se le escapa más de la mitad de los días malos.** De cada 10 alarmas, 9 son días malos de verdad; de cada 10 días malos, avisa en 5.
+- **Con el umbral de 0,5, sus avisos son fiables, pero se le escapa más de la mitad de los días malos.** De cada 10 alarmas, 9 son días malos de verdad; de cada 10 días malos, avisa en 5. El apartado 3.8.2 estudia qué pasa con otros umbrales.
 - **La persistencia detecta más días malos (59 %), pero a costa de muchas más falsas alarmas**: 4 de cada 10.
 - **La regresión logística ordena mejor que las reglas, pero da menos avisos** y su F1 es el más bajo.
 - **Lo que se ve en la regresión se repite aquí:** los modelos mejoran a las reglas sencillas, pero por poco. Un día malo que llega sin señales en los días anteriores no se anticipa.
+
+### 3.8 Sistema de alertas y aportación de la carga
+
+`src/evaluacion_final.py` completa el análisis con tres experimentos. Usa los mismos modelos que Altair (`modelo_altair.py`): el Random Forest de clasificación del proceso 07 y el de regresión de los procesos 04 y 05, con la misma configuración, relleno con la media, sin pesos por clase y semilla 1992. Antes se comprueba que el clasificador da lo mismo que Altair en la validación por jugadoras (umbral 0,5):
+
+| | AUC | Recall | Precisión | F1 | Días malos detectados | Falsas alarmas |
+|---|---|---|---|---|---|---|
+| Altair (proceso 07) | 0,888 | 46,7 % | 89,5 % | 61,4 % | 409 | 48 |
+| Python | 0,890 | 47,0 % | 89,2 % | 61,5 % | 411 | 50 |
+
+#### 3.8.1 Contraste por jugadora en clasificación
+
+El AUC del apartado 3.7 junta los días de todas las jugadoras: trata como independientes los días de una misma jugadora, y una jugadora con muchos días malos pesa más que las demás. Aquí se calculan el AUC y el PR-AUC de cada jugadora por separado, con las mismas predicciones fuera de muestra, y se comparan con la prueba de Wilcoxon. Entran las 43 jugadoras con días malos y normales (las otras 7 no tienen ningún día malo).
+
+| Método | AUC medio por jugadora | PR-AUC medio por jugadora |
+|---|---|---|
+| Persistencia (readiness de hoy) | 0,599 | 0,259 |
+| Media de 7 días | 0,640 | 0,224 |
+| **Random Forest** | **0,739** | **0,295** |
+
+| Comparación | Métrica | Jugadoras en que gana el Random Forest | p | p corregida (Bonferroni, 4 contrastes) |
+|---|---|---|---|---|
+| Random Forest frente a media de 7 días | AUC | 34 de 43 | < 0,001 | < 0,001 |
+| Random Forest frente a persistencia | AUC | 33 de 43 | < 0,001 | < 0,001 |
+| Random Forest frente a media de 7 días | PR-AUC | 35 de 43 | < 0,001 | < 0,001 |
+| Random Forest frente a persistencia | PR-AUC | 29 de 43 | 0,015 | 0,060 |
+
+- **Jugadora a jugadora, el Random Forest ordena mejor el riesgo que las dos reglas.** La ventaja es significativa en tres de los cuatro contrastes aunque se corrija por hacer cuatro.
+- **Frente a la persistencia, la ventaja en PR-AUC no resiste la corrección** (p = 0,06). Para encontrar los días malos de una jugadora concreta, fijarse en si hoy ya está mal da buena parte de lo que da el modelo.
+- **Las cifras por jugadora son mucho más bajas que las del apartado 3.7** (AUC 0,74 frente a 0,89). Al juntar a todas las jugadoras, buena parte del acierto consiste en separar a las que suelen estar bajas de las que suelen estar altas. Distinguir qué día va a estar mal una misma jugadora es más difícil, y esa es la cifra que importa para usar las alertas.
+
+#### 3.8.2 Umbrales de alerta: elegidos en 2020, evaluados en 2021
+
+El umbral es la probabilidad a partir de la cual el sistema avisa. Para no elegirlo mirando el resultado, se usa 2020 como desarrollo y 2021 como prueba:
+
+1. **Desarrollo (2020, 6.231 días, 284 malos, 4,6 %).** Validación por jugadoras dentro de 2020, para tener una probabilidad fuera de muestra de cada día (AUC 0,844, PR-AUC 0,382). Con ella se eligen dos umbrales: el de mejor F1 (**0,31**) y el más alto que detecta al menos el 75 % de los días malos (**0,049**). Se compara también con el umbral por defecto (0,5).
+2. **Prueba (2021, 8.400 días, 591 malos, 7,0 %).** Se entrena con todo 2020 y se aplican esos umbrales a 2021, que no se ha usado para nada. AUC 0,907, PR-AUC 0,702.
+
+![Umbrales de alerta](reports/figures/15_umbrales_alerta.png)
+
+| Política | Umbral | 2020: sensibilidad / precisión | 2021: sensibilidad | 2021: precisión | 2021: F1 | Aciertos / falsas alarmas / no detectados | Falsas alarmas por jugadora y semana |
+|---|---|---|---|---|---|---|---|
+| Por defecto | 0,50 | 31,0 % / 81,5 % | 55,5 % | 87,2 % | 0,678 | 328 / 48 / 263 | 0,04 |
+| Mejor F1 en 2020 | 0,31 | 35,2 % / 65,4 % | 56,3 % | 84,9 % | 0,678 | 333 / 59 / 258 | 0,05 |
+| Alta sensibilidad | 0,049 | 75,0 % / 15,1 % | **80,4 %** | 28,5 % | 0,421 | 475 / 1.189 / 116 | 0,99 |
+
+«Por jugadora y semana» quiere decir por cada 7 días evaluados de una jugadora (días con cuestionario hoy y mañana). Una jugadora que no contesta todos los días recibirá menos avisos por semana de calendario.
+
+- **Entre 0,31 y 0,5 apenas cambia nada.** Las dos políticas dan el mismo F1 en 2021: el umbral elegido en 2020 detecta 5 días malos más a cambio de 11 falsas alarmas más. En la figura se ve por qué: entre 0,3 y 0,55 la sensibilidad casi no se mueve, así que la elección dentro de esa zona no es crítica.
+- **Para detectar 8 de cada 10 días malos hay que bajar mucho el umbral.** Con 0,049 se detecta el 80 %, pero 7 de cada 10 avisos son falsos: unas 2,5 falsas alarmas por cada aviso cierto, casi una por jugadora y semana.
+- **2021 sale mejor que 2020** (AUC 0,907 frente a 0,844; sensibilidad con 0,5 del 55 % frente al 31 %) por dos motivos: 37 de las 50 jugadoras de 2021 (el 83 % de los días) ya estaban en los datos de entrenamiento, así que el modelo conoce su nivel; y en 2021 hay más días malos (7,0 % frente a 4,6 %). Para una jugadora nueva, la cifra de referencia es la del apartado 3.7 (47 % con el umbral de 0,5).
+
+#### 3.8.3 Ablación: qué aporta la carga
+
+El mismo Random Forest de regresión, en las mismas 50 particiones por jugadora, con distintos conjuntos de características (media entre jugadoras ± desviación típica):
+
+| Características | Nº | RMSE | MAE |
+|---|---|---|---|
+| Todas | 56 | 0,994 ± 0,286 | 0,736 ± 0,235 |
+| Todas menos la carga | 47 | 1,027 ± 0,309 | 0,770 ± 0,254 |
+| Historial de readiness + contexto | 17 | 1,024 ± 0,311 | 0,766 ± 0,256 |
+| Historial de readiness + contexto + carga | 26 | 0,993 ± 0,285 | 0,735 ± 0,236 |
+
+| Comparación (Wilcoxon por jugadora) | Mejora el RMSE en | p (RMSE) | Mejora el MAE en | p (MAE) |
+|---|---|---|---|---|
+| Todas frente a todas menos la carga | 33 de 50 | < 0,001 | 37 de 50 | < 0,001 |
+| Historial + contexto + carga frente a historial + contexto | 32 de 50 | < 0,001 | 39 de 50 | < 0,001 |
+
+Las cuatro p siguen por debajo de 0,001 con la corrección de Bonferroni.
+
+- **La carga aporta información que el historial de readiness no tiene.** Añadida al historial, baja el RMSE de 1,024 a 0,993 y el MAE de 0,766 a 0,735, y mejora en 32 a 39 de las 50 jugadoras.
+- **El resto del cuestionario no aporta nada más.** El modelo con historial, contexto y carga (26 características) da el mismo error que el completo (56). Coincide con SHAP (apartado 3.4): el bienestar solo suma un 6 % de la importancia.
+- **Buena parte de la mejora sobre la media de 7 días viene de la carga.** Respecto a esa referencia (MAE 0,783), el historial solo llega a 0,766 y la carga baja hasta 0,735: dos tercios de la mejora en MAE. En RMSE es un tercio (de 1,081 a 1,024 con el historial y a 0,993 con la carga).
+- Es una asociación, no una causa: que la carga ayude a predecir no demuestra que la carga cause los cambios de readiness.
 
 ## 4. Análisis y discusión
 
@@ -543,29 +638,66 @@ Limitaciones:
 - **Pequeñas incoherencias en el origen.** En 110 de 14.197 días con sesión, la carga diaria del dataset no coincide con la suma de sus sesiones; hay 76 sesiones repetidas; el strain no se reproduce exactamente con la fórmula habitual.
 - **Respuestas repetidas.** Algunas jugadoras contestan el mismo valor durante semanas. Quitar esos tramos no cambia las conclusiones (apartado 3.6), pero en esas jugadoras el modelo es peor que la media de 7 días.
 - **Cuestionarios con retraso.** La aplicación permite contestar por días anteriores, así que parte de las respuestas pueden ser de memoria.
-- **Pocos días malos, y mal predichos.** Solo el 6 % de los ejemplos tiene readiness de 4 o menos. El regresor predice de más en esos días, y planteado como clasificación el mejor modelo detecta menos de la mitad (apartado 3.7).
-- **La clasificación no tiene contraste estadístico.** Las métricas se calculan con todas las predicciones juntas, porque en 7 jugadoras no hay días malos; no hay un valor por jugadora que permita una prueba pareada. La ventaja del Random Forest sobre la regla de la media de 7 días es pequeña y no se ha comprobado que sea significativa.
-- **Mejora modesta sobre la mejor referencia.** Del orden del 6 % en MAE y del 8 % en RMSE: significativa al comparar jugadora a jugadora, pero no con el t-test, que mezcla todas las jugadoras.
+- **Pocos días malos, y mal predichos.** Solo el 6 % de los ejemplos tiene readiness de 4 o menos. El regresor predice de más en esos días. Como clasificación, con un umbral habitual se detecta algo más de la mitad, y para llegar a 8 de cada 10 hay que aceptar casi una falsa alarma por jugadora y semana (apartado 3.8.2).
+- **Cobertura desigual de días malos por jugadora.** Siete de las 50 jugadoras no tienen ningún día con readiness de 4 o menos, así que el contraste por jugadora en clasificación se hace con 43 (apartado 3.8.1). Además, 24 de esas 43 tienen 8 días malos o menos, lo que hace inestable su AUC individual.
+- **La prueba de 2021 no deja fuera a las jugadoras.** El 83 % de los días de 2021 es de jugadoras que ya estaban en 2020, así que las cifras de 2021 son optimistas para una jugadora nueva (apartado 3.8.2).
+- **Mejora modesta sobre la mejor referencia.** Del orden del 6 % en MAE y del 8 % en RMSE: significativa al comparar jugadora a jugadora, pero no con el t-test, que mezcla todas las jugadoras. En clasificación, frente a la persistencia la ventaja en PR-AUC por jugadora no resiste la corrección por comparaciones múltiples.
 - **Hiperparámetros fijos.** No se ajustan dentro de la validación por el tiempo de ejecución. Afecta sobre todo a la red neuronal, cuyo resultado refleja su configuración.
 - **Los cambios bruscos no se anticipan.** Con cambios de 3 puntos o más el error medio sigue siendo de 2 puntos: la información disponible el día anterior no los explica.
-- **SHAP explica el modelo, no la causa.** Que la carga baje la predicción no demuestra que la carga cause menos readiness.
+- **SHAP y la ablación explican el modelo, no la causa.** Que la carga baje la predicción no demuestra que la carga cause menos readiness.
 - **Datos subjetivos** de solo dos equipos femeninos de una liga.
 
-## 5. Conclusiones
+## 5. Uso por el cuerpo técnico
+
+El sistema es una **herramienta de apoyo**: al cierre de cada día, con el cuestionario y la carga ya registrados, da a cada jugadora una probabilidad de tener un día malo mañana. Sirve para decidir a quién mirar con más atención antes de la sesión. **No sustituye el criterio del preparador físico ni del cuerpo médico, ni el cuestionario de la mañana siguiente.**
+
+**Qué puede esperar el cuerpo técnico.** En una plantilla de 25 jugadoras, con las cifras de 2021 (apartado 3.8.2), por cada semana en que todas contestan el cuestionario:
+
+| Modo | Umbral | Avisos por semana | Aciertan | Falsas alarmas | Días malos que se escapan |
+|---|---|---|---|---|---|
+| Habitual | 0,31 | 8 | 7 | 1 | 5 |
+| Alta sensibilidad | 0,049 | 35 | 10 | 25 | 2 |
+
+- **Modo habitual (umbral 0,31, elegido en 2020 por F1).** Casi todos los avisos son ciertos, así que el cuerpo técnico puede fiarse de ellos sin saturarse. El precio es que se escapa casi la mitad de los días malos.
+- **Modo de alta sensibilidad (0,049), solo para grupos pequeños o periodos concretos**: vuelta de una lesión, semanas con muchos partidos o jugadoras que el cuerpo técnico ya quiere vigilar. Detecta 8 de cada 10 días malos, pero 7 de cada 10 avisos son falsos. Aplicado a toda la plantilla serían unos 35 avisos semanales, demasiados para atenderlos y con el riesgo de que se acabe dejando de hacerles caso.
+- **Usar la probabilidad para ordenar, no solo el sí o el no.** Ordenar la plantilla de más a menos riesgo permite decidir a cuántas jugadoras revisar según el tiempo disponible. Es justo lo que mide el AUC (apartado 3.8.1).
+- **Qué hacer con un aviso.** Una comprobación breve antes de entrenar (una conversación, revisar el cuestionario de la mañana) y, si se confirma, ajustar el volumen o la intensidad de la sesión. Nunca apartar a una jugadora de forma automática.
+- **Falsas alarmas.** Cuestan poco si el aviso solo lleva a esa comprobación: en el modo habitual, alrededor de una por semana en toda la plantilla.
+- **Días malos que se escapan.** Son sobre todo caídas bruscas sin señales el día anterior (apartados 3.4 y 3.5), que con estos datos no se pueden anticipar. Por eso el sistema no sirve para descartar que una jugadora esté mal: que no haya aviso no significa que vaya a estar bien. El cuestionario de la mañana y la observación en el campo tienen siempre la última palabra.
+- **Jugadoras nuevas.** Sin historial propio el sistema rinde menos: en la validación por jugadoras detecta el 47 % de los días malos con el umbral de 0,5 (apartado 3.7), frente al 55 % en 2021 con jugadoras conocidas.
+
+## 6. Conclusiones
 
 - **Se puede predecir la readiness de mañana mejor que con reglas simples, pero por poco.** Ridge y Random Forest bajan el error de la mejor referencia (la media de los últimos 7 días) de MAE 0,783 a unos 0,74, y mejoran en 41-43 de las 50 jugadoras. La mejora se mantiene en la validación temporal y en todas las variantes del análisis de sensibilidad.
-- **La información útil es sobre todo el historial de la propia jugadora**, seguida de la carga de entrenamiento: el 70 % de la importancia SHAP es historial de readiness y el 21 % carga. El resto del cuestionario apenas añade nada.
+- **La información útil es sobre todo el historial de la propia jugadora**, seguida de la carga de entrenamiento: el 70 % de la importancia SHAP es historial de readiness y el 21 % carga. El resto del cuestionario no añade nada.
+- **La carga aporta información propia.** Añadida al historial de readiness, baja el error de forma significativa (MAE de 0,766 a 0,735; mejora en 39 de 50 jugadoras) y explica buena parte de la ventaja del modelo sobre la media de 7 días.
 - **La carga actúa con un umbral.** Por encima de unas 500 unidades diarias la readiness predicha para mañana baja, hasta medio punto o más. Es la relación más útil para el cuerpo técnico, con la cautela de que es una asociación, no una causa.
 - **Random Forest y Ridge rinden igual.** Ridge es más simple de explicar; Random Forest capta la forma no lineal de la carga y es el mejor en la validación temporal.
 - **El sistema falla donde más interesaría acertar:** en los días malos y en los cambios bruscos. Con datos subjetivos del día anterior no se anticipan.
-- **Como alarma de días malos, el Random Forest es fiable pero incompleto:** el 89,5 % de sus avisos aciertan, pero detecta el 47 % de los días malos (AUC 0,888). Mejora por poco a la regla «media de la última semana ≤ 4». Sirve para priorizar a qué jugadoras mirar, no para descartar que alguna esté mal.
+- **Como alarma de días malos, el Random Forest ordena el riesgo mejor que las reglas sencillas también jugadora a jugadora** (AUC por jugadora 0,74 frente a 0,64 de la media de 7 días). Con un umbral habitual, el 85 % de sus avisos aciertan, pero detecta poco más de la mitad de los días malos; para detectar 8 de cada 10 hay que aceptar unas 2,5 falsas alarmas por cada aviso cierto. Sirve para priorizar a qué jugadoras mirar, no para descartar que alguna esté mal.
 - **El ANOVA y el t-test no bastan para comparar métodos** cuando los individuos son tan distintos: hay que comparar emparejando por jugadora.
 
-## 6. Referencias
+## 7. Referencias
 
 - Midoglu, C. et al. (2024). A large-scale multivariate soccer athlete health, performance, and position monitoring dataset. *Scientific Data*, 11, 553. https://doi.org/10.1038/s41597-024-03386-x
 - Midoglu, C. et al. (2022). SoccerMon [conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.10033832
 - Impellizzeri, F. M. et al. (2004). Use of RPE-based training load in soccer. *Medicine & Science in Sports & Exercise*, 36, 1042–1047.
+
+## 8. Registro de cambios respecto a la versión presentada en el vídeo
+
+| Recomendación recibida | Qué se ha hecho | Dónde |
+|---|---|---|
+| Revisar la coherencia de las métricas de error y documentar el protocolo experimental | Tabla con cómo se agrega cada cifra (media entre jugadoras o todos los días juntos) y explicación de las pequeñas diferencias entre Altair y Python. Todos los análisis en Python usan ahora los mismos modelos que Altair (`modelo_altair.py`), y se comprueba que el clasificador reproduce el proceso 07. | Apartados 2.5, 3.8 y sección «Por qué hay modelos en Python» |
+| Completar el análisis estadístico de la clasificación teniendo en cuenta la dependencia entre los días de una misma jugadora | AUC y PR-AUC por jugadora (43 jugadoras con días malos y normales) y prueba de Wilcoxon pareada frente a la persistencia y la media de 7 días, con corrección de Bonferroni. | `src/evaluacion_final.py`, apartado 3.8.1 |
+| Profundizar en el sistema de alertas: umbrales elegidos con datos de desarrollo y equilibrio entre precisión y sensibilidad | Umbrales elegidos solo con 2020 (validación por jugadoras dentro de 2020) y evaluados en 2021: sensibilidad, precisión, F1, falsas alarmas y días no detectados. Barrido de umbrales en 2020 y figura 15. | `src/evaluacion_final.py`, apartado 3.8.2, figura 15 |
+| Analizar la aportación de las variables de carga frente al historial de readiness con una comparación controlada | Ablación con el mismo Random Forest y las mismas 50 particiones: historial frente a historial + carga, y modelo completo frente a modelo sin carga, con Wilcoxon por jugadora. | `src/evaluacion_final.py`, apartado 3.8.3 |
+| Explicar cómo usaría el cuerpo técnico las predicciones, teniendo en cuenta falsas alarmas y días malos no detectados | Dos modos de uso con lo que cabe esperar por semana en una plantilla de 25 jugadoras, y qué hacer con un aviso, con una falsa alarma y con un día malo que se escapa. | Apartado 5 |
+
+**Lo que no se ha abordado y por qué:**
+
+- **No se añaden nuevas fuentes de datos** (GPS, lesiones, enfermedades), siguiendo la indicación de no ampliar el alcance.
+- **Los hiperparámetros siguen fijos.** Ajustarlos dentro de la validación por jugadoras multiplicaría el tiempo de ejecución, y la recomendación era consolidar el sistema, no ampliarlo (apartado 2.7).
+- **La regresión logística y la red neuronal no entran en los contrastes por jugadora.** Sus algoritmos en Altair (H2O y el perceptrón de Altair) no tienen un equivalente exacto en Python, y en ambos casos rinden por debajo del Random Forest.
 
 ## Licencia de los datos
 

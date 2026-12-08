@@ -1,0 +1,7 @@
+conjunto,n_caracteristicas,RMSE_media,RMSE_desv,MAE_media,MAE_desv,comparacion,RMSE_con_carga,RMSE_sin_carga,jugadoras_mejora_RMSE,p_wilcoxon_RMSE,MAE_con_carga,MAE_sin_carga,jugadoras_mejora_MAE,p_wilcoxon_MAE
+Completo (56),56,0.9944,0.2856,0.7357,0.2348,,,,,,,,,
+Sin carga (47),47,1.027,0.3094,0.7702,0.2543,,,,,,,,,
+Historial + contexto (17),17,1.024,0.3105,0.7662,0.2555,,,,,,,,,
+Historial + contexto + carga (26),26,0.9931,0.2851,0.7352,0.236,,,,,,,,,
+,,,,,,Completo (56) vs Sin carga (47),0.9944,1.027,33,0.0001137,0.7357,0.7702,37,4.268e-06
+,,,,,,Historial + contexto + carga (26) vs Historial + contexto (17),0.9931,1.024,32,0.0007549,0.7352,0.7662,39,2.307e-05
