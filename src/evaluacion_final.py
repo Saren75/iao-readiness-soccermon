@@ -4,7 +4,7 @@ Evaluación final del sistema de alertas y de la aportación de la carga.
 Responde a las recomendaciones recibidas tras el vídeo. Usa los mismos modelos
 que Altair (modelo_altair.py): el Random Forest de clasificación del proceso 07
 y el de regresión de los procesos 04 y 05, con la misma configuración, el mismo
-relleno de huecos (media) y la misma semilla. Así todas las cifras del README
+relleno de huecos (media) y la misma semilla. Así todas las cifras de la memoria
 se refieren al mismo modelo.
 
 0. COMPROBACIÓN CON ALTAIR
@@ -13,7 +13,7 @@ se refieren al mismo modelo.
    umbral de 0,5 (AUC 0,888, 409 días malos detectados, 48 falsas alarmas).
 
 1. CONTRASTE POR JUGADORA EN CLASIFICACIÓN
-   El AUC del README (apartado 3.7) junta los días de todas las jugadoras. Aquí
+   El AUC de la memoria (apartado 3.7) junta los días de todas las jugadoras. Aquí
    se calcula el AUC y el PR-AUC de cada jugadora por separado y se comparan el
    Random Forest y las dos reglas con la prueba de Wilcoxon (pareada por
    jugadora). Solo entran las jugadoras con días malos y normales.

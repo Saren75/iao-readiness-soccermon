@@ -1,19 +1,19 @@
 # Guía de los procesos de Altair AI Studio
 
-Cómo reproducir en Altair AI Studio la parte del proyecto que se hace allí (procesos `01` a `07` de `processes/`) y qué resultados debe dar cada proceso. El problema, los datos, la justificación de cada decisión y las conclusiones están en el [`README.md`](README.md).
+Cómo reproducir en Altair AI Studio la parte del proyecto que se hace allí (procesos `01` a `07` de `processes/`) y qué resultados debe dar cada proceso. El problema, los datos, la justificación de cada decisión y las conclusiones están en la memoria.
 
 ## 1. Preparación
 
 ### Requisitos
 
 * **Altair AI Studio** (probado con la versión 2026.1.1).
-* Extensión **Python Scripting** (`Extensions → Marketplace → Python Scripting`), vinculada a un entorno de Python con `pandas` y `numpy` (`Settings → Preferences → Python Scripting`). Solo la usan los procesos 01 y 03; sirve el mismo entorno que se crea en el README con `requirements.txt`.
+* Extensión **Python Scripting** (`Extensions → Marketplace → Python Scripting`), vinculada a un entorno de Python con `pandas` y `numpy` (`Settings → Preferences → Python Scripting`). Solo la usan los procesos 01 y 03; sirve el mismo entorno que se crea con `requirements.txt` siguiendo el [`README.md`](README.md).
 
 ### Paso 1: abrir el proyecto como repositorio de Altair
 
 Los procesos leen y guardan sus datos (`Retrieve` y `Store`) en el repositorio `//Grupo10_SoccerMon/...`:
 
-1. Clona o descarga este repositorio en tu equipo.
+1. Descomprime el ZIP del proyecto en tu equipo.
 2. En Altair AI Studio, en el panel **Repositories**, pulsa **`+` → New local repository**.
 3. Llama al repositorio exactamente **`Grupo10_SoccerMon`** (los procesos lo buscan por ese nombre) y elige como *Root Directory* la carpeta raíz del proyecto.
 4. Comprueba que aparecen las carpetas `data`, `models`, `processes`, `reports` y `src`.
@@ -42,7 +42,7 @@ Cada proceso guarda lo que necesita el siguiente (`Store` → `Retrieve`):
 
 ## 2. Cómo está construido cada proceso
 
-Solo lo propio de Altair; el porqué de cada decisión está en el apartado 2 del README.
+Solo lo propio de Altair; el porqué de cada decisión está en el capítulo 2 de la memoria.
 
 * **Roles (proceso 03).** `readiness_manana` es la etiqueta (`label`); `jugadora` tiene el rol `batch`; `equipo`, `temporada` y `fecha` son `metadata`, así que no entran como variables.
 * **Validación por jugadoras (procesos 04 y 07).** `Cross Validation` con **`split on batch attribute`** activado: hay una partición por cada valor de `jugadora` (50) y cada una deja fuera a una jugadora entera. Con esta opción, el número de particiones del operador no se usa.
@@ -58,7 +58,7 @@ Solo lo propio de Altair; el porqué de cada decisión está en el apartado 2 de
 
 ## 3. Resultados que debe dar cada proceso
 
-Para comprobar que la ejecución es correcta. La interpretación está en los apartados 3 a 6 del README.
+Para comprobar que la ejecución es correcta. La interpretación está en los capítulos 3 a 5 de la memoria.
 
 ### Proceso 04: validación por jugadoras
 
@@ -120,4 +120,4 @@ Predicciones de las 50 particiones juntas: 14.631 días, 875 días malos.
 
 \* Calculado con `src/clasificacion_referencias.py`.
 
-`src/evaluacion_final.py` repite esta validación en Python con un Random Forest de la misma configuración (`modelo_altair.py`) y obtiene prácticamente lo mismo: AUC 0,890, 411 días malos detectados y 50 falsas alarmas (`reports/tablas/clasificacion_python_vs_altair.csv`). Con ese modelo se hacen el contraste por jugadora, la elección de umbrales y la ablación de la carga (apartado 3.8 del README), que Altair no ofrece.
+`src/evaluacion_final.py` repite esta validación en Python con un Random Forest de la misma configuración (`modelo_altair.py`) y obtiene prácticamente lo mismo: AUC 0,890, 411 días malos detectados y 50 falsas alarmas (`reports/tablas/clasificacion_python_vs_altair.csv`). Con ese modelo se hacen el contraste por jugadora, la elección de umbrales y la ablación de la carga (apartado 3.8 de la memoria), que Altair no ofrece.
