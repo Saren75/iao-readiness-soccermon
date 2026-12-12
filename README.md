@@ -622,7 +622,7 @@ El mismo Random Forest de regresión, en las mismas 50 particiones por jugadora,
 | Todas frente a todas menos la carga | 33 de 50 | < 0,001 | 37 de 50 | < 0,001 |
 | Historial + contexto + carga frente a historial + contexto | 32 de 50 | < 0,001 | 39 de 50 | < 0,001 |
 
-Las cuatro p siguen por debajo de 0,001 con la corrección de Bonferroni.
+Las cuatro siguen siendo significativas con la corrección de Bonferroni (la mayor p corregida es 0,003).
 
 - **La carga aporta información que el historial de readiness no tiene.** Añadida al historial, baja el RMSE de 1,024 a 0,993 y el MAE de 0,766 a 0,735, y mejora en 32 a 39 de las 50 jugadoras.
 - **El resto del cuestionario no aporta nada más.** El modelo con historial, contexto y carga (26 características) da el mismo error que el completo (56). Coincide con SHAP (apartado 3.4): el bienestar solo suma un 6 % de la importancia.

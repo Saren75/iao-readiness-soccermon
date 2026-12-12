@@ -58,7 +58,7 @@ Solo lo propio de Altair; el porqué de cada decisión está en el apartado 2 de
 
 ## 3. Resultados que debe dar cada proceso
 
-Para comprobar que la ejecución es correcta. La interpretación está en los apartados 3 a 5 del README.
+Para comprobar que la ejecución es correcta. La interpretación está en los apartados 3 a 6 del README.
 
 ### Proceso 04: validación por jugadoras
 
