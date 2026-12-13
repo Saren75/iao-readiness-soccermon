@@ -13,7 +13,7 @@ se refieren al mismo modelo.
    umbral de 0,5 (AUC 0,888, 409 días malos detectados, 48 falsas alarmas).
 
 1. CONTRASTE POR JUGADORA EN CLASIFICACIÓN
-   El AUC de la memoria (apartado 3.7) junta los días de todas las jugadoras. Aquí
+   El AUC de la memoria (apartado 5.9) junta los días de todas las jugadoras. Aquí
    se calcula el AUC y el PR-AUC de cada jugadora por separado y se comparan el
    Random Forest y las dos reglas con la prueba de Wilcoxon (pareada por
    jugadora). Solo entran las jugadoras con días malos y normales.

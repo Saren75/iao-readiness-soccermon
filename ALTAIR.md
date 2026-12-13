@@ -42,7 +42,7 @@ Cada proceso guarda lo que necesita el siguiente (`Store` → `Retrieve`):
 
 ## 2. Cómo está construido cada proceso
 
-Solo lo propio de Altair; el porqué de cada decisión está en el capítulo 2 de la memoria.
+Solo lo propio de Altair; el porqué de cada decisión está en los capítulos 3 y 5 de la memoria.
 
 * **Roles (proceso 03).** `readiness_manana` es la etiqueta (`label`); `jugadora` tiene el rol `batch`; `equipo`, `temporada` y `fecha` son `metadata`, así que no entran como variables.
 * **Validación por jugadoras (procesos 04 y 07).** `Cross Validation` con **`split on batch attribute`** activado: hay una partición por cada valor de `jugadora` (50) y cada una deja fuera a una jugadora entera. Con esta opción, el número de particiones del operador no se usa.
@@ -58,7 +58,7 @@ Solo lo propio de Altair; el porqué de cada decisión está en el capítulo 2 d
 
 ## 3. Resultados que debe dar cada proceso
 
-Para comprobar que la ejecución es correcta. La interpretación está en los capítulos 3 a 5 de la memoria.
+Para comprobar que la ejecución es correcta. La interpretación está en el capítulo 5 de la memoria.
 
 ### Proceso 04: validación por jugadoras
 
@@ -120,4 +120,4 @@ Predicciones de las 50 particiones juntas: 14.631 días, 875 días malos.
 
 \* Calculado con `src/clasificacion_referencias.py`.
 
-`src/evaluacion_final.py` repite esta validación en Python con un Random Forest de la misma configuración (`modelo_altair.py`) y obtiene prácticamente lo mismo: AUC 0,890, 411 días malos detectados y 50 falsas alarmas (`reports/tablas/clasificacion_python_vs_altair.csv`). Con ese modelo se hacen el contraste por jugadora, la elección de umbrales y la ablación de la carga (apartado 3.8 de la memoria), que Altair no ofrece.
+`src/evaluacion_final.py` repite esta validación en Python con un Random Forest de la misma configuración (`modelo_altair.py`) y obtiene prácticamente lo mismo: AUC 0,890, 411 días malos detectados y 50 falsas alarmas (`reports/tablas/clasificacion_python_vs_altair.csv`). Con ese modelo se hacen el contraste por jugadora, la elección de umbrales y la ablación de la carga (apartado 5.10 de la memoria), que Altair no ofrece.

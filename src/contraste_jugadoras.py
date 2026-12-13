@@ -17,7 +17,7 @@ QUÉ HACE
    entrenando con las otras 49 y evaluando en ella.
 2. Calcula el error (MAE y RMSE) de cada método en cada jugadora, con los
    modelos configurados como en Altair (modelo_altair.py).
-   Se incluyen las cuatro referencias del apartado 2.7 de la memoria (media
+   Se incluyen las cuatro referencias del apartado 3.2 de la memoria (media
    global, media propia, persistencia y media de 7 días); Altair solo calcula
    dos de ellas.
 3. Compara los métodos por parejas con Wilcoxon.
