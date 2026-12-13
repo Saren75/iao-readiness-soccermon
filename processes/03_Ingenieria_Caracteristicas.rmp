@@ -5,7 +5,7 @@
     <macros>
       <macro>
         <key>repo_dir</key>
-        <value>/home/v1adi/UC3M/IA_en_las_Orgs/Proyecto/Grupo10_SoccerMon</value>
+        <value>CAMBIAR_POR_LA_RUTA_DEL_PROYECTO</value>
       </macro>
     </macros>
   </context>
